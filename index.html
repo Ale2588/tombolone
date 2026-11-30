@@ -52,8 +52,20 @@ h1{margin:0;font-size:clamp(30px,3vw,40px);line-height:1;letter-spacing:-.03em}
 .stats b{font:700 26px "Space Grotesk",sans-serif;color:var(--ink);margin-right:4px}
 .board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;flex:1}
 .n{border:1px solid var(--line);background:var(--cell);color:var(--muted);font:700 clamp(14px,1.7vw,22px) "Space Grotesk",sans-serif;padding:0;min-height:0;aspect-ratio:1.25;display:grid;place-items:center}
+.n{position:relative;overflow:visible}
 .n.out{background:var(--done);color:var(--doneInk);border-color:var(--done)}
 .n.now{background:var(--red);color:#fff;border-color:var(--red)}
+.n.out::after{content:"";position:absolute;left:50%;top:50%;width:72%;height:72%;background:url(img/fagiolo.png) center/contain no-repeat;transform:translate(-50%,-50%) rotate(var(--rot,0deg));filter:drop-shadow(0 3px 2px rgba(0,0,0,.45));pointer-events:none;opacity:.92}
+.n.now::after{animation:bean .55s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes bean{from{transform:translate(-50%,-260%) rotate(calc(var(--rot,0deg) - 120deg)) scale(1.6);opacity:0}}
+.host{position:fixed;right:clamp(8px,2vw,32px);bottom:0;z-index:46;height:min(46vh,460px);pointer-events:none;transform:translateY(105%);transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.host.on{transform:none}
+.host img{height:100%;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.host .bub{position:absolute;right:78%;top:6%;background:#fff;color:#111;border:3px solid #111;border-radius:22px;padding:10px 16px;font:700 clamp(18px,2.2vh,26px)/1.15 "Space Grotesk",sans-serif;width:max-content;max-width:min(380px,40vw)}
+.host .bub::after{content:"";position:absolute;right:-14px;top:22px;border:10px solid transparent;border-left:14px solid #111}
+.fx-pulci{position:absolute;left:50%;bottom:0;height:min(78vh,720px);transform:translateX(-50%);animation:stone .7s cubic-bezier(.3,1.4,.5,1) both;filter:drop-shadow(0 20px 30px rgba(0,0,0,.4))}
+.pban .pul{position:absolute;right:-60px;bottom:-30px;height:min(46vh,420px);filter:drop-shadow(0 12px 20px rgba(0,0,0,.35))}
+@media(max-width:700px){.pban .pul{display:none}.host{height:32vh}}
 .info{min-height:24px;font-size:15px;color:var(--muted)}
 .info b{color:var(--ink);font-family:"Space Grotesk",sans-serif;margin-right:6px}
 .wins{border-top:2px solid var(--ink);padding-top:14px;display:flex;flex-direction:column;gap:12px}
@@ -70,6 +82,42 @@ h1{margin:0;font-size:clamp(30px,3vw,40px);line-height:1;letter-spacing:-.03em}
 .lv li button{min-height:28px;min-width:28px;border:0;background:transparent;color:var(--muted);font-size:18px;padding:0}
 .opts{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 .opts button{min-height:36px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 12px;font-size:14px}
+/* suspense */
+.side.shake{animation:shake .09s linear infinite}
+@keyframes shake{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-4px,2px) rotate(-.4deg)}50%{transform:translate(3px,-3px) rotate(.3deg)}75%{transform:translate(-2px,-2px) rotate(-.2deg)}100%{transform:translate(4px,1px) rotate(.4deg)}}
+.num.spin{filter:blur(2px);opacity:.75}
+.side.flash{animation:flash .5s ease-out}
+@keyframes flash{0%{box-shadow:inset 0 0 0 100vmax rgba(255,255,255,.55)}100%{box-shadow:inset 0 0 0 100vmax rgba(255,255,255,0)}}
+/* effetti dei numeri famosi */
+#fx{position:fixed;inset:0;z-index:45;pointer-events:none;overflow:hidden}
+.fx-tag{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:#111;color:#fff;font:700 clamp(28px,4vw,52px)/1.1 "Space Grotesk",sans-serif;padding:12px 26px;white-space:nowrap;animation:tagIn .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes tagIn{from{transform:translate(-50%,-40px) scale(.6);opacity:0}}
+.fx-dark{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.35),rgba(0,0,0,.92));animation:dark 3.4s ease-in-out both}
+@keyframes dark{0%{opacity:0}8%{opacity:1}14%{opacity:.2}20%{opacity:1}75%{opacity:1}100%{opacity:0}}
+.app.quake{animation:quake .12s linear 10}
+@keyframes quake{0%{transform:translate(0,0)}25%{transform:translate(-14px,8px)}50%{transform:translate(12px,-10px)}75%{transform:translate(-8px,-6px)}100%{transform:translate(10px,6px)}}
+.fx-red{position:absolute;inset:0;background:#ff302c;mix-blend-mode:multiply;animation:strobe .36s steps(2) 7}
+@keyframes strobe{0%{opacity:.85}100%{opacity:0}}
+.fx-drop{position:absolute;top:-20px;border-radius:50%;animation:drop linear both}
+@keyframes drop{to{transform:translate(var(--dx,0),calc(100vh + 40px))}}
+.fx-rain{position:absolute;top:-60px;width:2px;height:46px;background:linear-gradient(transparent,#9cc3ff);animation:drop linear both}
+.fx-bolt{position:absolute;inset:0;background:#fff;animation:bolt 4s linear both}
+@keyframes bolt{0%,30%,34%,60%,100%{opacity:0}31%,33%,61%{opacity:.85}}
+.fx-stone{position:absolute;left:50%;bottom:0;width:min(340px,36vw);transform:translateX(-50%);animation:stone .8s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes stone{from{transform:translate(-50%,110%)}}
+.fx-bubble{position:absolute;left:calc(50% + min(150px,16vw));bottom:min(330px,35vw);background:#fff;color:#111;border:3px solid #111;font:700 clamp(22px,2.6vw,34px) "Space Grotesk",sans-serif;padding:10px 18px;border-radius:24px;animation:tagIn .4s .7s both}
+.fx-halo{position:absolute;border-radius:50%;border:10px solid #ffd76a;box-shadow:0 0 40px 12px rgba(255,215,106,.8),inset 0 0 30px rgba(255,215,106,.7);animation:halo 3.6s ease-in-out both}
+@keyframes halo{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
+.fx-word{position:absolute;font:700 clamp(30px,4vw,64px) "Space Grotesk",sans-serif;color:#111;-webkit-text-stroke:2px #fff;animation:bounce 1.2s ease-in-out infinite alternate}
+@keyframes bounce{from{transform:translateY(0) rotate(var(--r,0deg))}to{transform:translateY(-40px) rotate(calc(var(--r,0deg) * -1))}}
+.fx-confetti{position:absolute;top:-20px;width:12px;height:18px;animation:drop linear both}
+.fx-flag{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr 1fr;opacity:.85;animation:flag 3.6s ease-in-out both}
+@keyframes flag{0%{clip-path:inset(0 100% 0 0)}25%,75%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+.fx-cup{position:absolute;right:6vw;bottom:6vh;width:min(260px,26vw);animation:cup 4.2s ease-in-out both}
+@keyframes cup{0%{transform:translateX(140%)}18%,82%{transform:none}100%{transform:translateX(140%)}}
+.fx-steam{animation:steam 1.6s ease-in-out infinite}
+@keyframes steam{0%{opacity:0;transform:translateY(10px)}50%{opacity:.8}100%{opacity:0;transform:translateY(-24px)}}
+@media(prefers-reduced-motion:reduce){.side.shake,.app.quake,.fx-red{animation:none}.fx-drop,.fx-rain,.fx-confetti{display:none}}
 .modal{position:fixed;inset:0;z-index:40;background:rgba(10,10,10,.55);display:none;align-items:center;justify-content:center;padding:16px}
 .modal.on{display:flex}
 .mbox{background:var(--bg);color:var(--ink);width:min(720px,100%);max-height:100%;overflow:auto;padding:clamp(18px,3vw,32px);border-top:8px solid var(--red)}
@@ -154,10 +202,11 @@ h1{margin:0;font-size:clamp(30px,3vw,40px);line-height:1;letter-spacing:-.03em}
       <div class="who"><label class="g" for="who">Chi ha vinto?</label><input id="who" placeholder="Scrivi il nome, poi tocca la vincita" autocomplete="off"></div>
       <div class="lv" id="lv"></div>
     </div>
-    <div class="opts"><span>Smorfia napoletana, numeri 1–90 · la partita resta salvata in questo browser</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button id="openVerify">Verifica cartella</button><button id="openQr">Link cartelle</button><button id="full">Schermo intero</button><button id="voice" aria-pressed="false">Voce: spenta</button></span></div>
+    <div class="opts"><span>Smorfia napoletana · partita salvata in questo browser</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button id="susp" aria-pressed="true">Suspense: sì</button><button id="snd" aria-pressed="true">Suoni: sì</button><button id="openVerify">Verifica cartella</button><button id="openQr">Link cartelle</button><button id="full">Schermo intero</button><button id="voice" aria-pressed="false">Voce: spenta</button></span></div>
   </section>
 </div>
-<div class="party" id="party" role="dialog" aria-label="Vincita"><div id="horns"></div><div class="pban"><b id="plev"></b><span id="pname"></span><small>Tocca per chiudere</small></div></div>
+<div class="party" id="party" role="dialog" aria-label="Vincita"><div id="horns"></div><div class="pban"><img class="pul" src="img/pulcinella.png" alt=""><b id="plev"></b><span id="pname"></span><small>Tocca per chiudere</small></div></div>
+<div class="host" id="host" aria-hidden="true"><div class="bub" id="hbub"></div><img src="img/pulcinella.png" alt=""></div>
 <div class="modal" id="verify" role="dialog" aria-modal="true" aria-labelledby="vt"><div class="mbox">
   <h2 class="g" id="vt">Verifica cartella</h2>
   <div class="mrow"><input id="vcode" placeholder="Codice, es. K7Q2M" maxlength="7" autocomplete="off" style="text-transform:uppercase"><input id="vname" placeholder="Nome del giocatore" autocomplete="off"><button id="vgo">Controlla</button></div>
@@ -178,13 +227,15 @@ const LV=[['ambo','Ambo'],['terno','Terno'],['quaterna','Quaterna'],['cinquina',
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const noWins=()=>Object.fromEntries(LV.map(([k])=>[k,[]]));
-let drawn=[],wins=noWins(),voice=false,partyT;
+let drawn=[],wins=noWins(),voice=false,partyT,suspense=true,sound=true;
+try{const p=JSON.parse(localStorage.getItem('tombola-bipred-opts')||'{}');if(p.su===false)suspense=false;if(p.so===false)sound=false}catch(e){}
+const saveOpts=()=>{try{localStorage.setItem('tombola-bipred-opts',JSON.stringify({su:suspense,so:sound}))}catch(e){}};
 try{const s=JSON.parse(localStorage.getItem('tombola-bipred')||'{}');
   if(Array.isArray(s.d))drawn=s.d.filter(n=>Number.isInteger(n)&&n>=1&&n<=90);voice=!!s.v;
   if(s.w)for(const [k] of LV)if(Array.isArray(s.w[k]))wins[k]=s.w[k].map(String)}catch(e){}
 const save=()=>{try{localStorage.setItem('tombola-bipred',JSON.stringify({d:drawn,w:wins,v:voice}))}catch(e){}};
 
-let b='';for(let n=1;n<=90;n++)b+=`<button class="n" id="n${n}" data-n="${n}">${n}</button>`;
+let b='';for(let n=1;n<=90;n++)b+=`<button class="n" id="n${n}" data-n="${n}" style="--rot:${(n*137)%360}deg">${n}</button>`;
 $('board').innerHTML=b;
 
 function say(t){if(!voice)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
@@ -203,14 +254,81 @@ function render(anim){
 function renderWins(){
   $('lv').innerHTML=LV.map(([k,l],i)=>`<div><button data-k="${k}" class="${i>=4?'big':''}">${l}</button><ul>${wins[k].length?wins[k].map((n,j)=>`<li><span>${esc(n)}</span><button data-del="${k}" data-j="${j}" aria-label="Togli ${esc(n)}">×</button></li>`).join(''):'<li class="none">—</li>'}</ul></div>`).join('');
 }
+// ---------- suoni sintetizzati (nessun file audio) ----------
+let actx=null;
+function ac(){if(!sound)return null;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}catch(e){return null}}
+function noise(c,dur){const b=c.createBuffer(1,Math.max(1,c.sampleRate*dur|0),c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;return s}
+function hitAt(c,t,vol,freq,dur){ // colpo di tamburo
+  const s=noise(c,dur),f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.frequency.value=freq;f.Q.value=.9;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(c.destination);s.start(t);s.stop(t+dur)}
+function boomAt(c,t,vol,f0,f1,dur){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur)}
+function drumroll(sec){const c=ac();if(!c)return;const t0=c.currentTime;let t=0,step=.11,i=0;
+  while(t<sec){hitAt(c,t0+t,.18+.5*(t/sec),900+((i++%2)*250),.09);step=Math.max(.035,step*.93);t+=step}}
+function reveal(){const c=ac();if(!c)return;const t=c.currentTime;boomAt(c,t,.9,140,45,.6);hitAt(c,t,.6,3500,.9);hitAt(c,t+.01,.35,6000,1.2)}
+function sfx(kind){const c=ac();if(!c)return;const t=c.currentTime+.05;
+  if(kind==='boom'){boomAt(c,t,1,90,25,2.2);hitAt(c,t,.5,200,1.6)}
+  if(kind==='thunder'){[1.25,2.45].forEach(d=>{hitAt(c,t+d,.9,300,2.2);boomAt(c,t+d,.6,70,30,1.8)})}
+  if(kind==='bell'){[0,.35,.7].forEach((d,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=[1046,1318,1568][i];g.gain.setValueAtTime(.25,t+d);g.gain.exponentialRampToValueAtTime(.001,t+d+1.4);o.connect(g).connect(c.destination);o.start(t+d);o.stop(t+d+1.4)})}
+  if(kind==='devil'){[0,.3,.6].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(110,t+d);o.frequency.linearRampToValueAtTime(82,t+d+.28);g.gain.setValueAtTime(.18,t+d);g.gain.exponentialRampToValueAtTime(.001,t+d+.3);o.connect(g).connect(c.destination);o.start(t+d);o.stop(t+d+.3)})}
+  if(kind==='party'){[523,659,784,1046].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.08,t+i*.12);g.gain.exponentialRampToValueAtTime(.001,t+i*.12+.25);o.connect(g).connect(c.destination);o.start(t+i*.12);o.stop(t+i*.12+.25)})}
+}
+
+// ---------- effetti sui numeri famosi ----------
+const FX_MS=4600;let fxT;
+const R=(a,b)=>a+Math.random()*(b-a);
+function fxLayer(){let l=$('fx');if(!l){l=document.createElement('div');l.id='fx';l.setAttribute('aria-hidden','true');document.body.appendChild(l)}return l}
+function clearFx(){clearTimeout(fxT);const l=$('fx');if(l)l.innerHTML='';document.querySelector('.app').classList.remove('quake')}
+function drops(cls,count,styleFn){let h='';for(let i=0;i<count;i++)h+=`<div class="${cls}" style="${styleFn(i)}"></div>`;return h}
+const FX={
+  1:()=>({h:`<div class="fx-flag"><i style="background:#009246"></i><i style="background:#fff"></i><i style="background:#ce2b37"></i></div><div class="fx-tag">Forza Italia… intesa come Paese!</div>`,s:'party'}),
+  19:()=>({h:[['AHAHAH',10,30,-8],['HIHIHI',62,22,6],['UAHAH',22,62,10],['AHAH!',70,66,-6],['HEHEHE',42,44,4]].map(([w,x,y,r],i)=>`<span class="fx-word" style="left:${x}%;top:${y}%;--r:${r}deg;animation-delay:${i*.15}s">${w}</span>`).join(''),s:'party'}),
+  20:()=>({h:drops('fx-confetti',140,()=>`left:${R(0,100)}%;background:${['#ff302c','#111','#ffd76a','#fff','#3b82f6'][Math.random()*5|0]};--dx:${R(-80,80)}px;animation-duration:${R(2.2,4)}s;animation-delay:${R(0,1.4)}s;transform:rotate(${R(0,360)}deg)`)+`<div class="fx-tag">Facimme festa!</div>`,s:'party'}),
+  25:()=>({h:drops('fx-drop',180,()=>{const z=R(5,14);return `left:${R(0,100)}%;width:${z}px;height:${z}px;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.9);--dx:${R(-60,60)}px;animation-duration:${R(3,5.5)}s;animation-delay:${R(0,2)}s`})+`<div class="fx-tag">Buon Natale!</div>`,s:'bell'}),
+  33:()=>{const r=$('num').getBoundingClientRect(),d=Math.max(r.width,r.height)*1.15;return {h:`<div class="fx-halo" style="left:${r.left+r.width/2-d/2}px;top:${r.top-d*.55}px;width:${d}px;height:${d*.32}px"></div>`,s:'bell'}},
+  42:()=>({h:`<svg class="fx-cup" viewBox="0 0 200 200"><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path class="fx-steam" d="M80 60 q-12 -18 0 -34 q12 -16 0 -30"/><path class="fx-steam" style="animation-delay:.5s" d="M110 60 q-12 -18 0 -34 q12 -16 0 -30"/></g><ellipse cx="100" cy="180" rx="86" ry="14" fill="#e6e6e6"/><path d="M38 80 h124 v40 q0 52 -62 52 q-62 0 -62 -52z" fill="#fff" stroke="#111" stroke-width="5"/><path d="M162 92 q34 0 34 22 q0 22 -36 24" fill="none" stroke="#111" stroke-width="8"/><ellipse cx="100" cy="82" rx="60" ry="9" fill="#5a3520"/></svg><div class="fx-tag">Pausa caffè? Giammai.</div>`}),
+  47:()=>({h:stone('R.I.P.')+`<div class="fx-tag">'O muorto</div>`,s:'boom'}),
+  48:()=>({h:stone('R.I.P.')+`<div class="fx-bubble">Buonasera a tutti!</div><div class="fx-tag">'O muorto che parla</div>`,s:'boom'}),
+  75:()=>({h:`<img class="fx-pulci" src="img/pulcinella.png" alt=""><div class="fx-tag">Pullecenella song'io!</div>`,s:'party'}),
+  77:()=>({h:`<div class="fx-red"></div><div class="fx-tag">Mamma mia, 'e diavule!</div>`,s:'devil'}),
+  83:()=>({h:drops('fx-rain',160,()=>`left:${R(0,100)}%;--dx:${R(-30,-10)}px;animation-duration:${R(.6,1.1)}s;animation-delay:${R(0,3)}s;animation-iteration-count:3`)+`<div class="fx-bolt"></div><div class="fx-tag">Piove, governo ladro</div>`,s:'thunder'}),
+  90:()=>{document.querySelector('.app').classList.add('quake');return {h:`<div class="fx-dark"></div><div class="fx-tag" style="background:#ff302c">'A PAURA!</div>`,s:'boom'}}
+};
+function stone(t){return `<svg class="fx-stone" viewBox="0 0 300 300"><path d="M50 300 V110 q0 -90 100 -90 q100 0 100 90 V300z" fill="#9a9a9a" stroke="#4a4a4a" stroke-width="8"/><path d="M62 300 V114 q0 -80 88 -80" fill="none" stroke="#c4c4c4" stroke-width="6"/><text x="150" y="150" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="52" fill="#3a3a3a">${t}</text><path d="M118 200 h64 M150 176 v60" stroke="#3a3a3a" stroke-width="10" stroke-linecap="round"/><rect x="20" y="284" width="260" height="16" fill="#3f6b2f"/></svg>`}
+function runFx(n){clearFx();const f=FX[n];if(!f)return;const o=f();fxLayer().innerHTML=o.h;if(o.s)sfx(o.s);fxT=setTimeout(clearFx,FX_MS)}
+
+// ---------- Pulcinella presentatore ----------
+let hostT;
+function host(t,ms){clearTimeout(hostT);$('hbub').textContent=t;$('host').classList.add('on');if(ms)hostT=setTimeout(hostOff,ms)}
+function hostOff(){clearTimeout(hostT);$('host').classList.remove('on')}
+// ---------- estrazione con suspense ----------
+let rolling=false;
 function extract(){
-  if(drawn.length>=90)return;
+  if(drawn.length>=90||rolling)return;
   const r=[];for(let n=1;n<=90;n++)if(!drawn.includes(n))r.push(n);
   const a=new Uint32Array(1);crypto.getRandomValues(a);
-  const n=r[a[0]%r.length];drawn.push(n);save();render(true);say(`${n}. ${S[n][0].replace(/'/g,'')}`);
+  const n=r[a[0]%r.length];
+  const finish=()=>{rolling=false;drawn.push(n);save();render(true);say(`${n}. ${S[n][0].replace(/'/g,'')}`);runFx(n)};
+  clearFx();
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!suspense||reduce){finish();return}
+  host("Mo' ve dico 'o nummero…");
+  rolling=true;$('go').disabled=true;$('go').textContent='Sto pescando…';
+  const side=document.querySelector('.side'),num=$('num');
+  side.classList.add('shake');num.classList.add('spin');
+  $('nap').textContent='Il sacchetto gira…';$('ita').textContent='';
+  const DUR=2000;drumroll(DUR/1000);
+  const t0=performance.now();let last=0;
+  (function tick(now){
+    if(now-t0<DUR){const gap=40+180*((now-t0)/DUR)**2;if(now-last>gap){last=now;num.textContent=r[Math.random()*r.length|0]}requestAnimationFrame(tick);return}
+    side.classList.remove('shake');num.classList.remove('spin');side.classList.remove('flash');void side.offsetWidth;side.classList.add('flash');
+    reveal();finish();
+    if(n!==75)host(`È asciuto 'o ${n}!`,2600);else hostOff();
+  })(t0);
 }
-const HORN='<svg viewBox="0 0 40 100" aria-hidden="true" width="100%" height="100%"><rect x="4" y="1" width="30" height="9" rx="3" fill="#E9B949"/><path d="M5 9 Q19 6 33 9 Q36 52 13 98 Q24 50 5 9 Z" fill="#ff302c"/><path d="M5 9 Q19 6 33 9 Q36 52 13 98 Q30 50 26 10 Z" fill="#c4140f" opacity=".55"/><path d="M10 12 Q14 40 13 70" stroke="#ffb3ae" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
+const HORN='<img src="img/cornetto.png" alt="" style="width:100%;height:100%;object-fit:contain">';
 function party(label,name){
+  hostOff();sfx('party');
   const W=innerWidth;let h='';
   for(let i=0;i<130;i++){const s=50+Math.random()*100,r0=Math.random()*360-180,r1=r0+Math.random()*540-270;
     h+=`<div class="corno" style="left:${(Math.random()*W-30).toFixed(0)}px;width:${(s*.4).toFixed(0)}px;height:${s.toFixed(0)}px;--r0:${r0.toFixed(0)}deg;--r1:${r1.toFixed(0)}deg;animation-duration:${(2.2+Math.random()*2.2).toFixed(2)}s;animation-delay:${(Math.random()*2.6).toFixed(2)}s">${HORN}</div>`}
@@ -225,6 +343,11 @@ $('undo').addEventListener('click',()=>{drawn.pop();save();render(false)});
 $('reset').addEventListener('click',()=>$('confirm').classList.add('on'));
 $('no').addEventListener('click',()=>$('confirm').classList.remove('on'));
 $('yes').addEventListener('click',()=>{drawn=[];wins=noWins();save();$('confirm').classList.remove('on');render(false);renderWins()});
+function optLabels(){$('susp').textContent='Suspense: '+(suspense?'sì':'no');$('susp').setAttribute('aria-pressed',suspense);$('snd').textContent='Suoni: '+(sound?'sì':'no');$('snd').setAttribute('aria-pressed',sound)}
+$('susp').addEventListener('click',()=>{suspense=!suspense;saveOpts();optLabels()});
+$('snd').addEventListener('click',()=>{sound=!sound;saveOpts();optLabels();if(sound)ac()});
+optLabels();
+$('undo').addEventListener('click',clearFx);
 $('voice').addEventListener('click',()=>{voice=!voice;save();render(false);if(!voice)try{speechSynthesis.cancel()}catch(e){}});
 $('party').addEventListener('click',closeParty);
 // --- verifica cartelle e link per i giocatori ---
