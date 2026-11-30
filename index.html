@@ -254,7 +254,15 @@ function render(anim){
 function renderWins(){
   $('lv').innerHTML=LV.map(([k,l],i)=>`<div><button data-k="${k}" class="${i>=4?'big':''}">${l}</button><ul>${wins[k].length?wins[k].map((n,j)=>`<li><span>${esc(n)}</span><button data-del="${k}" data-j="${j}" aria-label="Togli ${esc(n)}">×</button></li>`).join(''):'<li class="none">—</li>'}</ul></div>`).join('');
 }
-// ---------- suoni sintetizzati (nessun file audio) ----------
+// ---------- suoni registrati (tammorra e fanfara) ----------
+const mk=(f,v)=>{try{const a=new Audio('audio/'+f);a.preload='auto';a.volume=v;return a}catch(e){return null}};
+const ROLLS=[1,2,3,4].map(i=>mk(`rullo-${i}.mp3`,.85)).filter(Boolean);
+const FANF=[1,2,3,4].map(i=>mk(`fanfara-${i}.mp3`,.8)).filter(Boolean);
+let lastRoll=-1,lastFan=-1;
+function pickOther(n,last){if(n<2)return 0;let i;do{i=Math.random()*n|0}while(i===last);return i}
+function playClip(a){if(!sound||!a)return Promise.resolve(false);try{a.pause();a.currentTime=0;const p=a.play();return p&&p.then?p.then(()=>true,()=>false):Promise.resolve(true)}catch(e){return Promise.resolve(false)}}
+function stopClips(){for(const a of ROLLS.concat(FANF))try{a.pause()}catch(e){}}
+// ---------- suoni sintetizzati (riserva, ed effetti dei numeri) ----------
 let actx=null;
 function ac(){if(!sound)return null;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}catch(e){return null}}
 function noise(c,dur){const b=c.createBuffer(1,Math.max(1,c.sampleRate*dur|0),c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;return s}
@@ -295,7 +303,7 @@ const FX={
   90:()=>{document.querySelector('.app').classList.add('quake');return {h:`<div class="fx-dark"></div><div class="fx-tag" style="background:#ff302c">'A PAURA!</div>`,s:'boom'}}
 };
 function stone(t){return `<svg class="fx-stone" viewBox="0 0 300 300"><path d="M50 300 V110 q0 -90 100 -90 q100 0 100 90 V300z" fill="#9a9a9a" stroke="#4a4a4a" stroke-width="8"/><path d="M62 300 V114 q0 -80 88 -80" fill="none" stroke="#c4c4c4" stroke-width="6"/><text x="150" y="150" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="52" fill="#3a3a3a">${t}</text><path d="M118 200 h64 M150 176 v60" stroke="#3a3a3a" stroke-width="10" stroke-linecap="round"/><rect x="20" y="284" width="260" height="16" fill="#3f6b2f"/></svg>`}
-function runFx(n){clearFx();const f=FX[n];if(!f)return;const o=f();fxLayer().innerHTML=o.h;if(o.s)sfx(o.s);fxT=setTimeout(clearFx,FX_MS)}
+function runFx(n){clearFx();const f=FX[n];if(!f)return;const o=f();fxLayer().innerHTML=o.h;if(o.s==='party'){lastFan=pickOther(FANF.length,lastFan);playClip(FANF[lastFan]).then(ok=>{if(!ok)sfx('party')})}else if(o.s)sfx(o.s);fxT=setTimeout(clearFx,FX_MS)}
 
 // ---------- Pulcinella presentatore ----------
 let hostT;
@@ -317,18 +325,21 @@ function extract(){
   const side=document.querySelector('.side'),num=$('num');
   side.classList.add('shake');num.classList.add('spin');
   $('nap').textContent='Il sacchetto gira…';$('ita').textContent='';
-  const DUR=2000;drumroll(DUR/1000);
+  lastRoll=pickOther(ROLLS.length,lastRoll);const clip=ROLLS[lastRoll];
+  const d=clip&&isFinite(clip.duration)&&clip.duration>0.8?clip.duration:2.04;
+  const DUR=Math.min(3000,d*1000);
+  if(sound)playClip(clip).then(ok=>{if(!ok)drumroll(DUR/1000)});
   const t0=performance.now();let last=0;
   (function tick(now){
     if(now-t0<DUR){const gap=40+180*((now-t0)/DUR)**2;if(now-last>gap){last=now;num.textContent=r[Math.random()*r.length|0]}requestAnimationFrame(tick);return}
     side.classList.remove('shake');num.classList.remove('spin');side.classList.remove('flash');void side.offsetWidth;side.classList.add('flash');
-    reveal();finish();
+    finish();
     if(n!==75)host(`È asciuto 'o ${n}!`,2600);else hostOff();
   })(t0);
 }
 const HORN='<img src="img/cornetto.png" alt="" style="width:100%;height:100%;object-fit:contain">';
 function party(label,name){
-  hostOff();sfx('party');
+  hostOff();lastFan=pickOther(FANF.length,lastFan);playClip(FANF[lastFan]).then(ok=>{if(!ok)sfx('party')});
   const W=innerWidth;let h='';
   for(let i=0;i<130;i++){const s=50+Math.random()*100,r0=Math.random()*360-180,r1=r0+Math.random()*540-270;
     h+=`<div class="corno" style="left:${(Math.random()*W-30).toFixed(0)}px;width:${(s*.4).toFixed(0)}px;height:${s.toFixed(0)}px;--r0:${r0.toFixed(0)}deg;--r1:${r1.toFixed(0)}deg;animation-duration:${(2.2+Math.random()*2.2).toFixed(2)}s;animation-delay:${(Math.random()*2.6).toFixed(2)}s">${HORN}</div>`}
@@ -345,7 +356,7 @@ $('no').addEventListener('click',()=>$('confirm').classList.remove('on'));
 $('yes').addEventListener('click',()=>{drawn=[];wins=noWins();save();$('confirm').classList.remove('on');render(false);renderWins()});
 function optLabels(){$('susp').textContent='Suspense: '+(suspense?'sì':'no');$('susp').setAttribute('aria-pressed',suspense);$('snd').textContent='Suoni: '+(sound?'sì':'no');$('snd').setAttribute('aria-pressed',sound)}
 $('susp').addEventListener('click',()=>{suspense=!suspense;saveOpts();optLabels()});
-$('snd').addEventListener('click',()=>{sound=!sound;saveOpts();optLabels();if(sound)ac()});
+$('snd').addEventListener('click',()=>{sound=!sound;saveOpts();optLabels();if(sound)ac();else stopClips()});
 optLabels();
 $('undo').addEventListener('click',clearFx);
 $('voice').addEventListener('click',()=>{voice=!voice;save();render(false);if(!voice)try{speechSynthesis.cancel()}catch(e){}});
